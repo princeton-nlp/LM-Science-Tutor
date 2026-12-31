@@ -95,8 +95,10 @@ def tokenize(dialogue, tokenizer, args):
         qa_pairs = all_text.split(key0)
         qa_lists = [s.split(key1) for s in qa_pairs]
         qa_lists = [s for s in qa_lists if len(s) == 2]
-        qa_flat = [t.strip(": \n") for s in qa_lists for t in s]
-        qa_flat = [t for t in qa_flat if t != ""]
+        # Keep the pairs intact: dropping an individual empty turn changes
+        # the parity (and hence the teacher/student role) of all later turns.
+        qa_lists = [[t.strip(": \n") for t in s] for s in qa_lists]
+        qa_flat = [t for s in qa_lists if all(s) for t in s]
 
         # add turns and make roles
         for m, turn in enumerate(qa_flat):
